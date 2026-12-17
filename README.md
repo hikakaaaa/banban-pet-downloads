@@ -4,7 +4,7 @@
 
 **[查看双语宣传页与动图](https://hikakaaaa.github.io/banban-pet-downloads/) · [下载最新版本](https://github.com/hikakaaaa/banban-pet-downloads/releases/latest) · [English guide](#english)**
 
-[![桌宠小窝预览 · Banban Pet room preview](assets/scenes/home_empty.png)](https://hikakaaaa.github.io/banban-pet-downloads/)
+[![桌宠与它的小窝 · Banban Pet and its room](assets/preview.png)](https://hikakaaaa.github.io/banban-pet-downloads/)
 
 ## 下载与安装
 
