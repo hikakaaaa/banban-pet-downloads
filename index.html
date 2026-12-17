@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Banban Pet 是一款可以自己取名的 macOS 桌面宠物。陪你专注、布置小窝，也能来解压角玩一会儿。">
+  <title>Banban Pet — Your Desktop Companion</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ffd9c4'/%3E%3Cpath d='M7 15a9 9 0 1 0 18 0M11 10h.01m10 0h.01M13 17q3 3 6 0' fill='none' stroke='%23633a2a' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root{color-scheme:light;--paper:#fffaf4;--ink:#251d17;--muted:#675950;--line:#e8dbce;--peach:#ffd9c4;--green:#e2ebd8;--blue:#e2edf0;--dark:#34262a;--accent:#924c36;--width:1120px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:var(--paper);color:var(--ink);line-height:1.65}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit}
+    :focus-visible{outline:3px solid #b65c37;outline-offset:4px}
+    .wrap{width:min(var(--width),calc(100% - 72px));margin-inline:auto}
+    .top{border-bottom:1px solid var(--line)}
+    .top-inner,.footer-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:74px}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.03em;white-space:nowrap}
+    .mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:var(--peach);color:#633a2a}
+    .mark svg{width:23px;height:23px}
+    nav{display:flex;align-items:center;gap:clamp(12px,3vw,30px);font-size:.875rem;font-weight:650}
+    nav a:not(.pill):hover,.text-link:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+    .pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:11px 20px;border:1px solid transparent;border-radius:99px;font-weight:720;white-space:nowrap}
+    .pill svg{width:17px;height:17px;flex:none}
+    .pill-dark{background:var(--ink);color:#fffaf4}
+    .pill-dark:hover{background:#4b362c}
+    .pill-outline{border-color:#cfbcab;background:#fffdf8}
+    .pill-outline:hover{background:#ffefdf}
+    .top .pill{min-height:36px;padding:5px 14px}
+    .language-toggle{border:1px solid var(--line);border-radius:8px;background:#fffdf8;padding:5px 10px;color:var(--ink);font-size:.8rem;font-weight:750;cursor:pointer;white-space:nowrap}
+    .language-toggle:hover{background:var(--peach)}
+    :lang(en) .window-note{max-width:44ch;margin-inline:auto}
+    @media(max-width:370px){.top-inner{gap:8px}.top nav{gap:6px;font-size:.75rem}.top .pill,.language-toggle{padding-inline:8px}.top .brand{gap:6px;font-size:.85rem}.top .mark{width:30px;height:30px}}
+    .hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 88% 22%,#f8e7d7 0%,transparent 57%),var(--paper)}
+    .hero-inner{display:grid;grid-template-columns:1fr 1.14fr;align-items:center;gap:clamp(32px,6vw,82px);padding-block:clamp(64px,9vw,120px)}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;margin:0 0 15px;color:var(--accent);font-size:.75rem;font-weight:780;letter-spacing:.15em}
+    .eyebrow::before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+    h1,h2,h3,p,figure{margin:0}
+    h1,h2{line-height:1.18;letter-spacing:-.045em}
+    h1{font-size:clamp(2.65rem,5.45vw,4.8rem);font-weight:880}
+    h1 span{color:var(--accent)}
+    .lead{max-width:34ch;margin-top:24px;color:var(--muted);font-size:clamp(1rem,1.45vw,1.13rem)}
+    .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:27px}
+    .compat{margin-top:12px;color:var(--muted);font-size:.78rem}
+    .window{position:relative;border:1px solid #dfcebf;border-radius:22px;overflow:hidden;background:#fffaf4;box-shadow:0 26px 56px #59332224;isolation:isolate}
+    .window-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;font-size:.76rem;font-weight:700;letter-spacing:.05em}
+    .dots{display:flex;gap:5px}
+    .dots i{width:8px;height:8px;border-radius:50%;background:#dc927e}
+    .dots i:nth-child(2){background:#dfad62}.dots i:nth-child(3){background:#92a685}
+    .window-title{min-width:0;text-align:center;overflow-wrap:anywhere}
+    .window-label{flex:none;color:var(--muted);font-size:.7rem}
+    .window-scene{position:relative;aspect-ratio:1.32;overflow:hidden;background:#f9e2c4}
+    .room{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+    .hero-pet{position:absolute;right:3%;bottom:1%;width:auto;height:84%;filter:drop-shadow(0 10px 7px #4f312052)}
+    .name-tag{position:absolute;left:5%;bottom:8%;width:min(146px,48%);padding:8px 12px;border:1px solid #fff7ed;border-radius:12px;background:#fffaf4eb;font-size:.75rem;color:var(--muted);box-shadow:0 4px 16px #4f312022}
+    .name-tag input{display:block;width:100%;min-height:28px;margin-top:3px;padding:3px 6px;border:1px solid #cfbcab;border-radius:6px;background:#fffdf8;color:var(--ink);font:inherit;font-size:.84rem;font-weight:700}
+    .name-tag input::placeholder{color:var(--muted);opacity:1}
+    .window-note{margin-top:16px;text-align:center;font-size:.78rem;color:var(--muted)}
+    .section{padding-block:clamp(64px,8vw,100px)}
+    .section-head{max-width:670px;margin-bottom:30px}
+    .section-head h2,.download h2{font-size:clamp(2.05rem,4.4vw,3.6rem)}
+    .section-head p:not(.eyebrow),.download p:not(.eyebrow){margin-top:12px;color:var(--muted)}
+    .play-section{background:var(--dark);color:#fff7f0}
+    .play-section .eyebrow{color:#ffc7ab}
+    .play-section .section-head p:not(.eyebrow){color:#e0cfc9}
+    .play-grid,.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+    .demo{overflow:hidden;border:1px solid #6a5357;border-radius:22px;background:#49383c}
+    .demo-media{position:relative;aspect-ratio:2 / 1;background:#f5dac2}
+    .demo-media img{display:block;width:100%;height:100%;object-fit:cover}
+    .demo-label{position:absolute;z-index:1;top:12px;left:12px;padding:3px 10px;border:1px solid #fff9ef;border-radius:99px;background:#fffbf0e8;color:#4c3432;font-size:.66rem;font-weight:800;letter-spacing:.12em}
+    .demo-body{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:19px 22px 22px}
+    .demo h3,.feature h3{font-size:1.3rem;line-height:1.2}
+    .demo p{margin-top:7px;color:#f0dbd4;font-size:.84rem}
+    .toggle{flex:none;border:1px solid #93757c;border-radius:99px;background:#49383c;color:#fff7f0;padding:6px 12px;min-height:36px;font-size:.75rem;cursor:pointer}
+    .toggle:hover{background:#624b51}
+    .toggle:focus-visible{outline-color:#ffc7ab}
+    [hidden]{display:none !important}
+    .cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .feature{min-height:165px;padding:22px;border:1px solid var(--line);border-radius:20px;background:#fffdf8}
+    .feature i{display:grid;place-items:center;width:39px;height:39px;margin-bottom:16px;border-radius:11px;background:var(--peach);color:#553025;font-style:normal;font-weight:820;font-size:.75rem;letter-spacing:.06em}
+    .feature:nth-child(3n+2) i{background:var(--green);color:#36442e}
+    .feature:nth-child(3n) i{background:var(--blue);color:#33484e}
+    .feature p{margin-top:8px;color:var(--muted);font-size:.88rem}
+    .download{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:clamp(52px,7vw,90px);padding:clamp(24px,5vw,58px);border:1px solid #eec7af;border-radius:26px;background:#fff0e3}
+    .download .actions{margin-top:0}
+    footer{border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+    footer .brand{color:var(--ink)}
+    .footer-inner{min-height:82px;flex-wrap:wrap}
+    @media(max-width:830px){.wrap{width:calc(100% - 48px)}.hero-inner{gap:32px}.demo-body{padding:16px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){.wrap{width:calc(100% - 32px)}.top-inner{min-height:62px}.top nav a:not(.pill){display:none}.hero-inner,.play-grid{grid-template-columns:1fr}.hero-inner{padding-block:52px 38px}.download{align-items:flex-start;flex-direction:column}.feature{padding:15px}.cards{gap:10px}.feature h3{font-size:1.12rem}}
+    @media(max-width:340px){.cards{grid-template-columns:1fr}.pill{padding-inline:14px}.demo-body{flex-wrap:wrap}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <header class="top" id="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 16 0M7 7.5h.01m10 0h.01M9 13.5q3 3 6 0"/><path d="M10 4.5 12 2l2 2.5"/></svg></span>Banban Pet</a>
+      <nav aria-label="页面导航" data-en-aria-label="Main navigation"><button class="language-toggle" id="language-toggle" type="button" lang="en" hidden>English</button><a href="#features" data-en="Features">功能</a><a href="#playground" data-en="Playground">解压角</a><a class="pill pill-outline" href="#download" data-en="Download App">下载 App</a></nav>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-inner">
+        <div>
+          <p class="eyebrow">MACOS 桌面宠物</p>
+          <h1 id="hero-title">给桌面添个<br><span>小伙伴。</span></h1>
+          <p class="lead">给桌宠取个只有你叫的名字。让它陪你喝水、专注、勾掉待办；忙完了，再回小窝布置房间，或去解压角玩一会儿。</p>
+          <div class="actions">
+            <a class="pill pill-dark" href="https://github.com/hikakaaaa/banban-pet-downloads/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下载 macOS 版</a>
+            <a class="pill pill-outline" href="#playground">看解压角动图</a>
+          </div>
+          <p class="compat">Apple 芯片 Mac · 从 GitHub Releases 获取安装包</p>
+        </div>
+        <figure>
+          <div class="window">
+            <div class="window-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="window-title" id="preview-room-title">伴伴的小窝</span><span class="window-label">场景预览</span></div>
+            <div class="window-scene">
+              <img class="room" src="./assets/scenes/home_empty.png" alt="带蓝色窗户、铺着木地板的小窝" width="1080" height="725">
+              <img class="hero-pet" src="./assets/character/frames/idle.png" alt="桌宠角色" width="848" height="1264">
+              <label class="name-tag" hidden>名字<input id="preview-pet-name" type="text" placeholder="例如：伴伴" maxlength="12" autocomplete="off" spellcheck="false" aria-controls="preview-room-title"></label>
+            </div>
+          </div>
+          <figcaption class="window-note">在这里试个名字，小窝标题会跟着变。App 里的名字可在设置中修改。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section play-section" id="playground" aria-labelledby="play-title">
+      <div class="wrap">
+        <div class="section-head"><p class="eyebrow">休息室 / 解压角</p><h2 id="play-title">工作暂停，玩一小会儿。</h2><p>打一拳，小人原地晃两下。再试试踢飞：这次它会越出窗口，绕一圈再回来。</p></div>
+        <div class="play-grid">
+          <article class="demo">
+            <div class="demo-media"><span class="demo-label">01 / 拳击</span><img src="./assets/promo/punch.webp" data-animation="./assets/promo/punch.gif" alt="桌宠出一拳，小人向后晃动，再站回原处" width="640" height="320"></div>
+            <div class="demo-body"><div><h3>揍他</h3><p>啪一下！呆呆的小人晃两下就站稳。</p></div><button class="toggle" type="button" hidden>播放动图</button></div>
+          </article>
+          <article class="demo">
+            <div class="demo-media"><span class="demo-label">02 / 踢飞</span><img src="./assets/promo/kick.webp" data-animation="./assets/promo/kick.gif" data-english-media="true" alt="轨迹示意：小人飞出右侧屏幕边框，沿星点虚线绕过顶部，从左侧飞回原位" width="640" height="320"></div>
+            <div class="demo-body"><div><h3>踢飞</h3><p>咻——飞过屏幕边框，绕到另一侧，再落回原位。</p></div><button class="toggle" type="button" hidden>播放动图</button></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="features" aria-labelledby="feature-title">
+      <div class="section-head"><p class="eyebrow">不止是摆在桌面上</p><h2 id="feature-title">照顾你，也陪你玩。</h2></div>
+      <div class="cards">
+        <article class="feature"><i aria-hidden="true">01</i><h3>专注计时</h3><p>选 25、45 或 60 分钟，桌宠会收成屏幕边缘的倒计时条，不挡住工作区。</p></article>
+        <article class="feature"><i aria-hidden="true">02</i><h3>喝水与用屏提醒</h3><p>到点提醒你喝口水、起来动一动。提醒频率可以自己调。</p></article>
+        <article class="feature"><i aria-hidden="true">03</i><h3>项目记事本</h3><p>按项目放待办，设个提醒；第一次勾掉一条待办还能赚金币。</p></article>
+        <article class="feature"><i aria-hidden="true">04</i><h3>给小窝布置一番</h3><p>用金币买摆件，再从仓库拖进小窝。想换位置或收起来都可以。</p></article>
+        <article class="feature"><i aria-hidden="true">05</i><h3>花园与小游戏</h3><p>种花、种菜或去游戏厅接金币。收下的花能卖掉，蔬菜还能喂给桌宠。</p></article>
+        <article class="feature"><i aria-hidden="true">06</i><h3>可选 AI 树洞</h3><p>默认关闭。想和桌宠聊几句，可以自行配置兼容的 AI 接口。</p></article>
+      </div>
+    </section>
+
+    <section class="download wrap" id="download" aria-labelledby="download-title">
+      <div><p class="eyebrow">现在就认识它</p><h2 id="download-title">带个小伙伴回桌面。</h2><p>在 GitHub Releases 的 Assets 中选择适用于 Apple 芯片 Mac 的 <code>.dmg</code>（ZH 中文版、EN 英文版），打开后把 App 拖进「应用程序」。</p></div>
+      <div class="actions"><a class="pill pill-dark" href="https://github.com/hikakaaaa/banban-pet-downloads/releases/latest">前往 GitHub Releases <span aria-hidden="true">↗</span></a></div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="brand" href="#top">Banban Pet</a><a class="text-link" href="https://github.com/hikakaaaa/banban-pet-downloads"><span>GitHub 下载与使用说明</span> <span aria-hidden="true">↗</span></a></div></footer>
+  <script>
+    const previewName = document.querySelector('#preview-pet-name');
+    const roomTitle = document.querySelector('#preview-room-title');
+    const languageButton = document.querySelector('#language-toggle');
+    const copy = {
+      '.hero .eyebrow': 'MACOS DESKTOP PET',
+      '#hero-title span': 'desktop companion.',
+      '.lead': 'Give your pet a name of its own. Focus, drink water, and check off tasks together. When it’s time for a break, decorate its room or head to the playground.',
+      '.hero .pill-outline': 'Watch the demos',
+      '.compat': 'Apple silicon Macs · Installers on GitHub Releases',
+      '.window-label': 'Room preview',
+      '.window-note': 'Try a name here and watch the room title change. In the app, you can rename your pet in Settings.',
+      '.play-section .eyebrow': 'LOUNGE / PLAYGROUND',
+      '#play-title': 'Take a playful break.',
+      '.play-section .section-head > p:last-child': 'The little dummy wobbles with a tap. Send it flying and it loops around the outside of the window before returning.',
+      '.demo:first-child .demo-label': '01 / Punch',
+      '.demo:first-child h3': 'Punch',
+      '.demo:first-child p': 'A quick wobble, then back on its feet.',
+      '.demo:last-child .demo-label': '02 / Fling',
+      '.demo:last-child h3': 'Fling',
+      '.demo:last-child p': 'Watch it loop around the window and land right where it started.',
+      '#features .eyebrow': 'MORE THAN A DESKTOP PET',
+      '#feature-title': 'A little help. A little play.',
+      '.feature:nth-child(1) h3': 'Focus timer',
+      '.feature:nth-child(1) p': 'Choose 25, 45 or 60 minutes. Your pet becomes a slim countdown at the edge of your screen.',
+      '.feature:nth-child(2) h3': 'Water & screen breaks',
+      '.feature:nth-child(2) p': 'Get a nudge to drink water or stand up. Set the reminders to fit your day.',
+      '.feature:nth-child(3) h3': 'Project notepad',
+      '.feature:nth-child(3) p': 'Group tasks by project and add reminders. Earn coins the first time you finish a task.',
+      '.feature:nth-child(4) h3': 'A room of your own',
+      '.feature:nth-child(4) p': 'Spend coins on decor. Drag items into the room, move them, or put them back in storage.',
+      '.feature:nth-child(5) h3': 'Garden & mini-games',
+      '.feature:nth-child(5) p': 'Grow flowers and vegetables or catch coins in the arcade. Sell your flowers or feed your pet the vegetables.',
+      '.feature:nth-child(6) h3': 'Optional AI chat',
+      '.feature:nth-child(6) p': 'Off by default. Connect a compatible AI service if you’d like to chat with your pet.',
+      '.download .eyebrow': 'MEET YOUR NEW COMPANION',
+      '#download-title': 'Bring a buddy to your desktop.',
+      'footer .text-link span:first-child': 'Downloads and guide on GitHub',
+    };
+    const translated = [];
+    function translate(element, key, english, attribute = false) {
+      const chinese = attribute ? element.getAttribute(key) : element[key];
+      translated.push((en) => {
+        const value = en ? english : chinese;
+        if (attribute) element.setAttribute(key, value);
+        else element[key] = value;
+      });
+    }
+    for (const [selector, english] of Object.entries(copy)) {
+      translate(document.querySelector(selector), 'textContent', english);
+    }
+    document.querySelectorAll('[data-en]').forEach((item) => translate(item, 'textContent', item.dataset.en));
+    document.querySelectorAll('[data-en-aria-label]').forEach((item) => translate(item, 'aria-label', item.dataset.enAriaLabel, true));
+    translate(document.querySelector('#hero-title').firstChild, 'nodeValue', 'Meet your new');
+    translate(document.querySelector('.hero .pill-dark').lastChild, 'nodeValue', 'Download for macOS');
+    translate(document.querySelector('.download p:not(.eyebrow)').firstChild, 'nodeValue', 'In GitHub Releases, choose the English installer for Apple silicon Macs (');
+    translate(document.querySelector('.download p:not(.eyebrow)').lastChild, 'nodeValue', '). Open it and drag the app into Applications.');
+    translate(document.querySelector('.download .pill').firstChild, 'nodeValue', 'Open GitHub Releases ');
+    translate(previewName, 'placeholder', 'e.g. Banban', true);
+    translate(previewName.closest('label').firstChild, 'nodeValue', 'Name');
+    translate(document.querySelector('meta[name="description"]'), 'content', 'Banban Pet is a customizable desktop companion for macOS, with focus timers, a room to decorate, and playful breaks.', true);
+    ['A cozy room with a blue window and a wooden floor', 'The desktop pet', 'The pet punches the dummy, which wobbles and recovers', 'The dummy loops around the outside of the window and returns'].forEach((alt, index) => {
+      translate(document.images[index], 'alt', alt, true);
+    });
+
+    let english = false;
+    function updateRoomTitle() {
+      const petName = previewName.value.trim() || (english ? 'Banban' : '伴伴');
+      roomTitle.textContent = english ? `${petName}’s Room` : `${petName}的小窝`;
+    }
+    previewName.closest('label').hidden = false;
+    previewName.addEventListener('input', updateRoomTitle);
+    function setLanguage(en) {
+      english = en;
+      document.documentElement.lang = en ? 'en' : 'zh-CN';
+      languageButton.lang = en ? 'zh-CN' : 'en';
+      languageButton.textContent = en ? '中文' : 'English';
+      translated.forEach((update) => update(en));
+      updateRoomTitle();
+      document.querySelectorAll('.toggle').forEach(updatePlaybackLabel);
+    }
+    languageButton.hidden = false;
+    languageButton.addEventListener('click', () => {
+      setLanguage(!english);
+      try { localStorage.setItem('banban-promo-language', english ? 'en' : 'zh-CN'); } catch {}
+    });
+    let preferred = null;
+    try { preferred = localStorage.getItem('banban-promo-language'); } catch {}
+    setLanguage(preferred === 'en' || (!preferred && !navigator.language.toLowerCase().startsWith('zh')));
+
+    function updatePlaybackLabel(button) {
+      const playing = button.dataset.playing === 'true';
+      button.textContent = english ? (playing ? 'Pause animation' : 'Play animation') : (playing ? '暂停动图' : '播放动图');
+    }
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    document.querySelectorAll('.demo').forEach((card) => {
+      const image = card.querySelector('img');
+      const button = card.querySelector('.toggle');
+      const poster = image.getAttribute('src');
+      const animation = image.dataset.animation;
+      let playing = false;
+      function updateMedia() {
+        const next = playing ? animation : poster;
+        const source = english && image.dataset.englishMedia === 'true' ? next.replace('kick.', 'kick-en.') : next;
+        if (image.getAttribute('src') !== source) image.setAttribute('src', source);
+      }
+      function setPlaying(next) {
+        playing = next;
+        button.dataset.playing = String(next);
+        updateMedia();
+        updatePlaybackLabel(button);
+      }
+      languageButton.addEventListener('click', updateMedia);
+      button.hidden = false;
+      button.addEventListener('click', () => setPlaying(!playing));
+      motion.addEventListener('change', ({ matches }) => { if (matches) setPlaying(false); });
+      setPlaying(!motion.matches);
+    });
+  </script>
+</body>
+</html>
