@@ -2,7 +2,7 @@
 
 一款可以自己取名字的 macOS 桌宠。陪你喝水、专注、记待办，也能布置小窝、种花种菜和玩小游戏。
 
-**[查看双语宣传页与动图](https://hikakaaaa.github.io/banban-pet-downloads/) · [下载最新版本](https://github.com/hikakaaaa/banban-pet-downloads/releases/latest) · [English guide](#english)**
+**[进入介绍网页](https://hikakaaaa.github.io/banban-pet-downloads/) · [下载最新版本](https://github.com/hikakaaaa/banban-pet-downloads/releases/latest) · [English guide](#english)**
 
 [![桌宠与它的小窝 · Banban Pet and its room](assets/preview.png)](https://hikakaaaa.github.io/banban-pet-downloads/)
 
